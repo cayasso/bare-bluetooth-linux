@@ -5,7 +5,13 @@ export {
   ChannelOptions,
   AdapterEventMap
 } from './lib/adapter'
-export { default as Device, AddressType, PreferredBearer, DeviceEventMap } from './lib/device'
+export {
+  default as Device,
+  AddressType,
+  Bearer,
+  PreferredBearer,
+  DeviceEventMap
+} from './lib/device'
 export { default as Service, ServiceEventMap } from './lib/service'
 export {
   default as Characteristic,

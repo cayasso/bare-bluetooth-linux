@@ -8,6 +8,8 @@ export default class BluetoothError extends Error {
 
   static SCAN_FAILED(msg: string): BluetoothError
   static CONNECTION_FAILED(msg: string, id: string): BluetoothError
+  /** bluetoothd cannot connect the BR/EDR bearer alone: experimental or absent before BlueZ 5.88 */
+  static BEARER_UNSUPPORTED(msg: string): BluetoothError
   static DISCONNECT(msg: string, id: string): BluetoothError
   static READ_FAILED(msg: string): BluetoothError
   static WRITE_FAILED(msg: string): BluetoothError

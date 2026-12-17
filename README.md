@@ -111,6 +111,12 @@ Runs the suite against the machine's own controller. Bluetooth must be on: the s
 sh test/vhci-run.sh test/l2cap-vhci.js
 ```
 
+`test/connect-vhci.js` runs on the same rig. It connects over the LE bearer to a peer that bluetoothd would take over BR/EDR if left to choose:
+
+```
+sh test/vhci-run.sh test/connect-vhci.js
+```
+
 `btvirt` comes from the BlueZ sources and most distributions do not ship it. Debian and Ubuntu have it in `bluez-test-tools`; on Arch you have to build it yourself. Set `BTVIRT` if it lands somewhere unusual.
 
 If a run is interrupted, `btvirt` can survive and leave its controllers behind. They pile up across runs and confuse BlueZ, so check with `bluetoothctl list` and kill any leftover process before blaming the tests.
