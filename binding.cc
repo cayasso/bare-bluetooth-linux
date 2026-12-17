@@ -1044,8 +1044,6 @@ bare_bluetooth_linux__on_pending_call_notify(DBusPendingCall *pending, void *dat
   js_call_threadsafe_function(call->adapter->tsfn_method_reply, call, js_threadsafe_function_nonblocking);
 }
 
-// Bearer calls carry the D-Bus error name too: a bluetoothd without the
-// interface answers UnknownMethod, which is no connection failure
 static void
 bare_bluetooth_linux__on_bearer_call_notify(DBusPendingCall *pending, void *data) {
   auto *call = static_cast<bare_bluetooth_linux_async_call_t *>(data);

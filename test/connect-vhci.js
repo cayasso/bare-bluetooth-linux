@@ -6,8 +6,7 @@ const { vhci } = require('./helpers')
 const SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
 const CHARACTERISTIC = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'
 
-// A discoverable dual-mode controller advertises without "BR/EDR Not
-// Supported", and bluetoothd takes such a peer over BR/EDR when left to choose
+// bluetoothd takes a discoverable peer for dual-mode
 function setDiscoverable(path, discoverable) {
   spawnSync('busctl', [
     'set-property',
@@ -23,6 +22,14 @@ function setDiscoverable(path, discoverable) {
 async function discoverDualMode(t) {
   const server = new Adapter({ path: vhci.a })
   const client = new Adapter({ path: vhci.b })
+  let device = null
+
+  t.teardown(async () => {
+    setDiscoverable(vhci.a, false)
+    if (device) await device.disconnect().catch(() => {})
+    client.destroy()
+    server.destroy()
+  })
 
   server.powered = true
   client.powered = true
@@ -44,7 +51,7 @@ async function discoverDualMode(t) {
 
   client.setDiscoveryFilter({ transport: 'le' })
   await client.startDiscovery()
-  let device = [...client.devices.values()].find((d) => d.address === server.address)
+  device = [...client.devices.values()].find((d) => d.address === server.address)
   if (!device) {
     device = await new Promise((resolve) => {
       const ondevice = (d) => {
@@ -59,17 +66,9 @@ async function discoverDualMode(t) {
   }
   await client.stopDiscovery()
 
-  t.teardown(async () => {
-    setDiscoverable(vhci.a, false)
-    await device.disconnect().catch(() => {})
-    client.destroy()
-    server.destroy()
-  })
-
   return device
 }
 
-// Service objects reach JS on their own signals, a moment after the resolution
 async function hasService(device) {
   for (let i = 0; i < 40; i++) {
     if ([...device.services.values()].some((s) => s.uuid === SERVICE)) return true

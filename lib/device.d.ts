@@ -50,14 +50,7 @@ export default class Device extends EventEmitter<DeviceEventMap> {
   /** Bearer to try first when connecting, dual-mode devices only */
   preferredBearer: PreferredBearer | undefined
 
-  /**
-   * Connects every profile the device supports and flags auto-connectable.
-   * bluetoothd picks the bearer, and may take a dual-mode device over BR/EDR.
-   * With `bearer` it connects that bearer alone, and `le` resolves once the
-   * services are resolved. Where bluetoothd cannot, before BlueZ 5.88, `le`
-   * opens the link through an L2CAP socket instead and `bredr` rejects with
-   * `BEARER_UNSUPPORTED`.
-   */
+  /** Connects every profile the device supports and flags auto-connectable, or `bearer` alone */
   connect(opts?: { bearer?: Bearer }): Promise<void>
   /** Disconnects every profile, then the ACL link */
   disconnect(): Promise<void>
