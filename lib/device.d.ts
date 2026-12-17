@@ -5,7 +5,6 @@ import BluetoothError from './errors'
 
 export type AddressType = 'public' | 'random'
 export type PreferredBearer = 'last-used' | 'bredr' | 'le' | 'last-seen'
-export type Bearer = 'le' | 'bredr'
 
 export interface DeviceEventMap extends EventMap {
   connected: [connected: boolean]
@@ -50,8 +49,8 @@ export default class Device extends EventEmitter<DeviceEventMap> {
   /** Bearer to try first when connecting, dual-mode devices only */
   preferredBearer: PreferredBearer | undefined
 
-  /** Connects every profile the device supports and flags auto-connectable, or `bearer` alone */
-  connect(opts?: { bearer?: Bearer }): Promise<void>
+  /** Connects every profile the device supports and flags auto-connectable, or the LE bearer alone */
+  connect(opts?: { bearer?: 'le' }): Promise<void>
   /** Disconnects every profile, then the ACL link */
   disconnect(): Promise<void>
   /** Connects, pairs, then discovers services */
