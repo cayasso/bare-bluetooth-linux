@@ -1,6 +1,6 @@
 {
   "name": "bare-bluetooth-linux",
-  "version": "0.9.4",
+  "version": "0.10.0",
   "description": "BlueZ D-Bus bindings for Bare",
   "exports": {
     "./package": "./package.json",
