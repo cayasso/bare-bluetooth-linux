@@ -16,4 +16,5 @@ if (!isCI && !poweredAdapter()) {
   require('./test/gatt-server')
   require('./test/agent')
   require('./test/l2cap-vhci')
+  require('./test/connect-vhci')
 }

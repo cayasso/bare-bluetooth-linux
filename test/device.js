@@ -167,6 +167,15 @@ test('openL2CAPChannel validates its arguments', (t) => {
   t.exception.all(() => device.openL2CAPChannel(0x80, null), /opts must be an object/)
 })
 
+test('connect validates its arguments', (t) => {
+  using adapter = new Adapter()
+  const device = new Device(adapter, '/org/bluez/hci0/dev_00_11_22_33_44_55', '00:11:22:33:44:55')
+
+  t.exception.all(() => device.connect(null), /opts must be an object/)
+  t.exception.all(() => device.connect({ bearer: 1 }), /bearer must be a string/)
+  t.exception.all(() => device.connect({ bearer: 'bredr' }), /bearer must be one of le/)
+})
+
 test('device methods reject once the adapter is destroyed', { skip: isCI }, async (t) => {
   const adapter = new Adapter()
   const device = new Device(adapter, '/org/bluez/hci0/dev_00_00_00_00_00_00', '00:00:00:00:00:00')

@@ -21,6 +21,7 @@
 #define DBUS_OM_IFACE            "org.freedesktop.DBus.ObjectManager"
 #define BLUEZ_ADAPTER_IFACE      "org.bluez.Adapter1"
 #define BLUEZ_DEVICE_IFACE       "org.bluez.Device1"
+#define BLUEZ_BEARER_LE_IFACE    "org.bluez.Bearer.LE1"
 #define BLUEZ_GATT_SERVICE_IFACE "org.bluez.GattService1"
 #define BLUEZ_GATT_CHAR_IFACE    "org.bluez.GattCharacteristic1"
 #define BLUEZ_GATT_DESC_IFACE    "org.bluez.GattDescriptor1"
@@ -400,6 +401,7 @@ struct bare_bluetooth_linux_async_call_t {
   js_persistent_t<js_function_t<void, js_object_t>> cb;
   bare_bluetooth_linux_adapter_t *adapter;
   std::optional<std::string> error;
+  std::optional<std::string> code;
 };
 
 struct bare_bluetooth_linux_async_read_call_t {
@@ -1034,6 +1036,7 @@ bare_bluetooth_linux__on_pending_call_notify(DBusPendingCall *pending, void *dat
 
   DBusMessage *reply = dbus_pending_call_steal_reply(pending);
   DBUS_EXTRACT_ERROR(reply, call->error);
+  if (call->error) call->code = dbus_message_get_error_name(reply);
 
   dbus_message_unref(reply);
   dbus_pending_call_unref(pending);
@@ -1063,6 +1066,11 @@ bare_bluetooth_linux__on_method_reply(
   if (call->error) {
     err = js_create_error(env, call->error->c_str(), error);
     assert(err == 0);
+
+    if (call->code) {
+      err = js_set_property(env, error, "code", *call->code);
+      assert(err == 0);
+    }
   } else {
     err = js_get_null(env, error);
     assert(err == 0);
@@ -2866,6 +2874,17 @@ bare_bluetooth_linux_device_connect(
 }
 
 static void
+bare_bluetooth_linux_device_connect_le(
+  js_env_t *env,
+  js_receiver_t,
+  js_arraybuffer_span_of_t<bare_bluetooth_linux_adapter_t, 1> adapter,
+  std::string path,
+  js_function_t<void, js_object_t> callback
+) {
+  bare_bluetooth_linux__call_method_async(env, adapter, path, BLUEZ_BEARER_LE_IFACE, "Connect", DBUS_CONNECT_TIMEOUT, callback);
+}
+
+static void
 bare_bluetooth_linux_device_disconnect(
   js_env_t *env,
   js_receiver_t,
@@ -3724,6 +3743,9 @@ bare_bluetooth_linux_l2cap__on_connect(l2cap_channel_t *channel, int status) {
     err = js_create_error(env, strerror(-status), error);
     assert(err == 0);
 
+    err = js_set_property(env, error, "code", std::string(uv_err_name(status)));
+    assert(err == 0);
+
     // close before calling into JS: the callback may tear down the
     // environment, destroying the channel beneath us
     bare_bluetooth_linux_l2cap__close(ch);
@@ -4326,6 +4348,7 @@ bare_bluetooth_linux_exports(js_env_t *env, js_value_t *exports) {
   V("deviceGetManufacturerData", bare_bluetooth_linux_device_get_manufacturer_data)
   V("deviceGetServiceData", bare_bluetooth_linux_device_get_service_data)
   V("deviceConnect", bare_bluetooth_linux_device_connect)
+  V("deviceConnectLE", bare_bluetooth_linux_device_connect_le)
   V("deviceOpenL2CAPChannel", bare_bluetooth_linux_device_open_l2cap_channel)
   V("deviceDisconnect", bare_bluetooth_linux_device_disconnect)
   V("devicePair", bare_bluetooth_linux_device_pair)

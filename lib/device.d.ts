@@ -49,8 +49,8 @@ export default class Device extends EventEmitter<DeviceEventMap> {
   /** Bearer to try first when connecting, dual-mode devices only */
   preferredBearer: PreferredBearer | undefined
 
-  /** Connects every profile the device supports and flags auto-connectable */
-  connect(): Promise<void>
+  /** Connects every profile the device supports and flags auto-connectable, or the LE bearer alone */
+  connect(opts?: { bearer?: 'le' }): Promise<void>
   /** Disconnects every profile, then the ACL link */
   disconnect(): Promise<void>
   /** Connects, pairs, then discovers services */
